@@ -327,6 +327,10 @@ class DeepSeekClient(LLMClient):
             "n": chat_api_params.get("n", 1)
         }
         
+        # Ensure top_p is valid for DeepSeek (must be > 0)
+        if deepseek_params["top_p"] == 0:
+            deepseek_params["top_p"] = 1.0
+        
         # Remove None values
         deepseek_params = {k: v for k, v in deepseek_params.items() if v is not None}
         
@@ -502,8 +506,8 @@ def client() -> LLMClient:
     Returns:
         Configured LLM client
     """
-    from tinytroupe import config_manager
-    config = config_manager.read_config_file()
+    from tinytroupe import utils
+    config = utils.read_config_file()
     api_type = config["OpenAI"]["API_TYPE"] if _api_type_override is None else _api_type_override
     
     logger.debug(f"Using API type {api_type}.")
