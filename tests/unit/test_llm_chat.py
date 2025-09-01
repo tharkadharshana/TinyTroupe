@@ -432,7 +432,7 @@ class TestLLMChat:
 
     # ==== MOCKED RESPONSE TESTS ====
     
-    @patch('tinytroupe.openai_utils.client')
+    @patch('tinytroupe.llm_client.client')
     def test_call_with_mock_response(self, mock_client):
         """Test the call method with mocked responses."""
         # Setup mock
@@ -453,7 +453,7 @@ class TestLLMChat:
         assert len(chat.messages) > 0
         mock_client_instance.send_message.assert_called_once()
     
-    @patch('tinytroupe.openai_utils.client')
+    @patch('tinytroupe.llm_client.client')
     def test_call_with_json_output_and_justification(self, mock_client):
         """Test call with JSON output and justification enabled."""
         # Setup mock
@@ -479,7 +479,7 @@ class TestLLMChat:
         assert chat.response_confidence == 0.9
         assert chat.response_value == True
     
-    @patch('tinytroupe.openai_utils.client')
+    @patch('tinytroupe.llm_client.client')
     def test_call_with_reasoning_step(self, mock_client):
         """Test call with reasoning step enabled."""
         # Setup mock
@@ -509,7 +509,7 @@ class TestLLMChat:
 
     # ==== ERROR HANDLING TESTS ====
     
-    @patch('tinytroupe.openai_utils.client')
+    @patch('tinytroupe.llm_client.client')
     def test_call_error_handling(self, mock_client):
         """Test error handling during LLM calls."""
         # Setup mock to raise exception
@@ -527,7 +527,7 @@ class TestLLMChat:
         # Should return None on error, not raise exception
         assert result is None
     
-    @patch('tinytroupe.openai_utils.client')
+    @patch('tinytroupe.llm_client.client')
     def test_call_with_invalid_response_format(self, mock_client):
         """Test handling of invalid response format."""
         # Setup mock with missing content

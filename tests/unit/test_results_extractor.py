@@ -298,7 +298,7 @@ def test_results_extractor_empty_interactions(setup):
     # The real API should return something, even if it's about the lack of data
     # This tests that the extraction doesn't crash with empty input
 
-@patch('tinytroupe.openai_utils.client')
+@patch('tinytroupe.llm_client.client')
 def test_results_extractor_invalid_json_response(mock_client, setup):
     """Test extractor handling of invalid JSON responses."""
     
@@ -320,7 +320,7 @@ def test_results_extractor_invalid_json_response(mock_client, setup):
     # Result should be None or empty when JSON extraction fails
     assert result is None or result == {}
 
-@patch('tinytroupe.openai_utils.client')
+@patch('tinytroupe.llm_client.client')
 def test_results_extractor_api_failure(mock_client, setup):
     """Test extractor handling of API failures."""
     
