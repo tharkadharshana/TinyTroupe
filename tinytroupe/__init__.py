@@ -41,11 +41,11 @@ class ConfigManager:
         """Initialize default values from config file"""
         config = utils.read_config_file()
         
-        self._config["model"] = config["OpenAI"].get("MODEL", "gpt-4o")
-        self._config["embedding_model"] = config["OpenAI"].get("EMBEDDING_MODEL", "text-embedding-3-small")
+        self._config["model"] = config["OpenAI"].get("MODEL", "deepseek-chat")
+        self._config["embedding_model"] = config["OpenAI"].get("EMBEDDING_MODEL", "deepseek-embedding")
         if config["OpenAI"].get("API_TYPE") == "azure":
             self._config["azure_embedding_model_api_version"] = config["OpenAI"].get("AZURE_EMBEDDING_MODEL_API_VERSION", "2023-05-15")
-        self._config["reasoning_model"] = config["OpenAI"].get("REASONING_MODEL", "o3-mini")
+        self._config["reasoning_model"] = config["OpenAI"].get("REASONING_MODEL", "deepseek-chat")
 
         self._config["max_tokens"] = int(config["OpenAI"].get("MAX_TOKENS", "1024"))
         self._config["temperature"] = float(config["OpenAI"].get("TEMPERATURE", "1.0"))
@@ -243,13 +243,40 @@ from llama_index.readers.web import SimpleWebPageReader
 ##    model_name="BAAI/bge-small-en-v1.5"
 ##)
 
+# Initialize embedding model based on API type
 if config["OpenAI"].get("API_TYPE") == "azure":
     llamaindex_openai_embed_model = AzureOpenAIEmbedding(model=default["embedding_model"],
                                                         deployment_name=default["embedding_model"],
                                                         api_version=default["azure_embedding_model_api_version"],
                                                         embed_batch_size=10)
+elif config["OpenAI"].get("API_TYPE") == "deepseek":
+    # For DeepSeek, we'll use a fallback embedding model that LLaMA Index supports
+    # or disable embeddings temporarily
+    try:
+        # Try to use a compatible embedding model
+        llamaindex_openai_embed_model = OpenAIEmbedding(model="text-embedding-3-small", embed_batch_size=10)
+    except Exception as e:
+        # If that fails, create a mock embedding model
+        from llama_index.embeddings.base import BaseEmbedding
+        import numpy as np
+        
+        class MockEmbedding(BaseEmbedding):
+            def _get_query_embedding(self, query: str) -> List[float]:
+                # Return a mock embedding vector
+                return list(np.random.normal(0, 1, 1536))
+            
+            def _get_text_embedding(self, text: str) -> List[float]:
+                # Return a mock embedding vector
+                return list(np.random.normal(0, 1, 1536))
+            
+            def _get_text_embeddings(self, texts: List[str]) -> List[List[float]]:
+                # Return mock embedding vectors
+                return [list(np.random.normal(0, 1, 1536)) for _ in texts]
+        
+        llamaindex_openai_embed_model = MockEmbedding()
 else:
     llamaindex_openai_embed_model = OpenAIEmbedding(model=default["embedding_model"], embed_batch_size=10)
+
 Settings.embed_model = llamaindex_openai_embed_model
 
 

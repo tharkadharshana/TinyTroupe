@@ -286,7 +286,7 @@ class LLMChat:
         Returns:
             The content of the model response.
         """
-        from tinytroupe.openai_utils import client # import here to avoid circular import
+        from tinytroupe.llm_client import client # import here to avoid circular import
 
         try:
 
